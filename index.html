@@ -1215,7 +1215,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "BEExBGdMZ8Fx_3dQkAgdVxP1bVyCPccaTNEXKRk7SuPC19d_igI49eSjBwY5_lmxgRhu2tdTMbnfTTukrch6rJI", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
+const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
 const DEMO_NOW = new Date("2027-03-08T12:00:00+01:00"), PRE_NOW = new Date("2027-01-16T19:30:00+01:00");
@@ -4391,7 +4391,7 @@ async function copyMsg() {
 }
 
 /* ---------- notifications ---------- */
-const pushOK = () => LIVE && !!CFG.vapid && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const pushOK = () => LIVE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function enableNotif(silent) {
   if (!pushOK()) { if (!silent) toast("Notifications indisponibles ici", !LIVE ? "Elles marcheront dans la vraie appli" : isIOS && !standalone() ? "Sur iPhone, installe d'abord l'appli sur l'écran d'accueil" : "Ce navigateur ne les gère pas", I.bell); return false; }
@@ -4400,7 +4400,11 @@ async function enableNotif(silent) {
     if (perm !== "granted") { if (!silent) toast("Notifications refusées", "Tu peux les autoriser dans les réglages du téléphone", I.bell); return false; }
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) });
+    if (!sub) {
+      let vk = CFG.vapid || store.get("vapid", "");
+      if (!vk) { const r = await DB.sb.functions.invoke("notifier", { body: { type: "vapid" } }); vk = r.data && r.data.key; if (!vk) throw new Error("vapid"); store.set("vapid", vk); }
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vk) });
+    }
     await DB.pushSub(sub.toJSON()); store.set("notif-" + ME.id, true);
     if (!silent) toast("Notifications activées", S.realAdmin ? "Commentaires et premières connexions des proches" : "Une notification à chaque publication", I.bell);
     return true;
