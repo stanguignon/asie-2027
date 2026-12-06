@@ -2,7 +2,7 @@
    - l'appli s'ouvre même sans réseau (dernière version gardée)
    - les photos privées sont chargées avec la connexion de la personne, puis gardées sur le téléphone
    - les notifications du voyage */
-const V = "asie8-app-9";
+const V = "asie8-app-10";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 let CONF = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -31,6 +31,7 @@ self.addEventListener("fetch", e => {
   const req = e.request; if (req.method !== "GET") return;
   const u = new URL(req.url);
   if (u.hostname === "cdn.jsdelivr.net") return e.respondWith(cacheFirst(req, "asie8-cdn"));
+  if (u.hostname === "server.arcgisonline.com") return e.respondWith(tile(req));
   if (u.origin !== location.origin) return;
   const scope = new URL(self.registration.scope).pathname, rel = u.pathname.startsWith(scope) ? u.pathname.slice(scope.length) : u.pathname;
   if (rel.startsWith("ph/")) return e.respondWith(photo(decodeURIComponent(rel.slice(3))));
@@ -49,6 +50,20 @@ async function cacheFirst(req, name) {
   const r = await fetch(req);
   if (r.ok || r.type === "opaque") c.put(req, r.clone());
   return r;
+}
+/* image satellite : gardée sur le téléphone (environ 1 500 morceaux au plus) pour revoir les lieux sans réseau */
+async function tile(req) {
+  const c = await caches.open("asie8-tiles"), hit = await c.match(req);
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r.ok || r.type === "opaque") { await c.put(req, r.clone()); trimTiles(c); }
+  return r;
+}
+let trimming = false;
+async function trimTiles(c) {
+  if (trimming) return; trimming = true;
+  try { const k = await c.keys(); if (k.length > 1500) for (const x of k.slice(0, k.length - 1200)) await c.delete(x); } catch (e) {}
+  trimming = false;
 }
 async function photo(path) {
   const c = await caches.open("asie8-ph"), key = new Request("ph-cache/" + path), hit = await c.match(key);

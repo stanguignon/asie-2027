@@ -1025,9 +1025,23 @@ body.nous .tb.plus i{background:var(--priv);color:#fff}
 
 /* Android : bords de l'appli fondus dans la barre d'état et la barre de navigation (noires, opaques) */
 html.and body::before,html.and body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:24}
-html.and body::before{top:-3px;height:25px;background:linear-gradient(var(--bg) 0,var(--bg) 7px,transparent)}
+html.and body::before{top:-3px;height:11px;background:linear-gradient(var(--bg) 0,var(--bg) 4px,transparent)}
 html.and body::after{bottom:-3px;height:33px;background:linear-gradient(transparent,var(--bg) calc(100% - 9px),var(--bg))}
 html.and .hdr{box-shadow:none!important;border-top:0!important}
+
+/* carte v8.1 */
+.pin .duo{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:flex}
+.pin .duo i{flex:1;background:center/cover no-repeat}
+.pin .duo i+i{box-shadow:-1.5px 0 0 #1b1b1d}
+.pin.ghost{display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3A2F8F,#7C6CF0);border-style:dashed;pointer-events:none}
+.pin.ghost svg{width:58%;height:58%}
+.pin.ghost .lbl{opacity:1}
+.cap2 small .pre{color:#FF6B5E;font-weight:650}
+.rpbtn.gone{display:none}
+.mcard .th.plane{display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3A2F8F,#7C6CF0)}
+.mcard .th.plane svg{width:26px;height:26px}
+.mattr{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 182px);font:500 9px var(--ui);color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
+.mattr.on{opacity:1}
 
 </style>
 </head>
@@ -1053,6 +1067,7 @@ html.and .hdr{box-shadow:none!important;border-top:0!important}
   </div>
   <button class="rpbtn" id="bReplay" aria-label="Revivre le voyage"></button>
   <div class="cards" id="mapCards"></div>
+  <div class="mattr" id="mapAttr">Imagerie : Esri, Maxar</div>
 </main>
 
 <section class="rp" id="rp" aria-hidden="true">
@@ -1221,7 +1236,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "06/12 21:14";
+const BUILD = "06/12 23:43";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
@@ -1407,7 +1422,7 @@ const GRPS = [["proche", "Famille proche", "Voit tout, sauf « Nous deux »"], [
 const isProche = id => !!(P[id] && P[id].grp === "proche");
 
 const S = {
-  viewer: "us", realAdmin: false, map: "real", tab: "feed", space: "nous", cc: null,
+  viewer: "us", realAdmin: false, map: "day", tab: "feed", space: "nous", cc: null,
   book: { priv: true, words: true, coms: true, cover: "nuit", edits: {}, hidden: [], order: null, extra: [], coverTitle: "", coverSub: "", coverPhoto: null },
   mine: {}, actRead: {}, steps: [], family: [], activity: []
 };
@@ -1860,10 +1875,12 @@ function dots(upTo = S.steps.length - 1) {
   return out;
 }
 function pinEl(d) {
+  if (d.ghost) { const g = document.createElement("div"); g.className = "pin ghost"; g.innerHTML = `${I.plane}<span class="lbl">${esc(d.label)}</span>`; return g; }
   const i = d.i, s = S.steps[i], el = document.createElement("button"), th = stepThumb(i);
   el.className = "pin" + (i === cur() ? " cur" : "") + (i === selStep ? " sel" : "") + (RP.on && i > RP.reached ? " rp-hid" : "");
   el.setAttribute("aria-label", s.city);
   if (th) el.style.backgroundImage = `url(${th})`;
+  else el.insertAdjacentHTML("beforeend", `<span class="duo"><i style="background-image:url(${FACE.s})"></i><i style="background-image:url(${FACE.m})"></i></span>`);
   const nph = stepPhotos(i).length;
   el.insertAdjacentHTML("beforeend", (nph > 1 ? `<span class="n">${nph}</span>` : "") + `<span class="lbl">${esc(s.city)}</span>`);
   el.dataset.i = i;
@@ -1880,14 +1897,47 @@ function styleLayers() {
 function refreshLayers() {
   if (!G || RP.on) return;
   const c = stepCity(cur());
-  G.htmlElementsData(S.steps.map((s, i) => ({ i, lat: s.lat, lng: s.lng })));
-  G.pathsData(withGlow(S.steps.slice(1).map((_, j) => legPath(j + 1))));
+  const pre = preMap();
+  G.htmlElementsData(S.steps.map((s, i) => ({ i, lat: s.lat, lng: s.lng })).concat(pre ? [{ ghost: true, lat: FIRST[0], lng: FIRST[1], label: "Phuket · 2 février" }] : []));
+  G.pathsData(withGlow(S.steps.slice(1).map((_, j) => legPath(j + 1)).concat(pre ? [preLeg()] : [])));
   G.pointsData(dots());
   G.ringsData([{ lat: c[2], lng: c[3] }]);
   styleLayers();
 }
+/* avant le départ : le vol prévu vers Phuket, en pointillés */
+const FIRST = [7.88, 98.39];
+const preMap = () => nowD() < START && S.steps.length === 1;
+function preLeg() {
+  const a = stepCity(0), A = [a[2], a[3]], D = hav(A, FIRST), n = 110, h = Math.min(0.2, Math.max(0.035, D / 9500 * 0.17)), pts = [];
+  for (let k = 0; k <= n; k++) { const t = k / n, p = gcInterp(A, FIRST, t); pts.push([p[0], p[1], 0.0016 + h * Math.sin(Math.PI * t)]); }
+  return { i: 0, fl: true, pts, pre: true };
+}
+/* image satellite nette quand on zoome (mode jour, en ligne) ; le globe habituel reste dessous pendant le chargement */
+const TILE_URL = (x, y, l) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
+let tilesOn = false, gMesh = null;
+function tileZoom(alt) {
+  if (!G || !ready) return;
+  if (alt == null) { try { alt = G.pointOfView().altitude; } catch (e) { return; } }
+  let lit = S.map === "day";
+  if (!lit) { try { const v = G.pointOfView(), [sl, sg] = sunLatLng(), r = Math.PI / 180; lit = Math.sin(v.lat * r) * Math.sin(sl * r) + Math.cos(v.lat * r) * Math.cos(sl * r) * Math.cos((v.lng - sg) * r) > 0.05; } catch (e) {} }
+  const want = lit && navigator.onLine !== false && !RP.on && (tilesOn ? alt < 0.8 : alt < 0.62);
+  if (want === tilesOn) return;
+  tilesOn = want;
+  if (!gMesh) {
+    const gm = G.globeMaterial();
+    G.scene().traverse(o => { if (!gMesh && o.isMesh && o.material === gm) gMesh = o; });
+    if (gMesh) Object.defineProperty(gMesh, "visible", { get: () => true, set: () => {}, configurable: true });
+    /* des morceaux 2 fois plus détaillés que le réglage d'origine, pour les écrans de téléphone */
+    G.scene().traverse(o => { if ("tileUrl" in o && Array.isArray(o.thresholds) && !o.__sharp) { o.thresholds = o.thresholds.map(t => t * 2); o.__sharp = true; } });
+  }
+  if (gMesh) gMesh.scale.setScalar(want ? 0.9975 : 1);
+  G.globeTileEngineMaxLevel(17).globeTileEngineUrl(want ? TILE_URL : null);
+  const at = $("#mapAttr"); if (at) at.classList.toggle("on", want);
+}
+addEventListener("online", () => tileZoom()); addEventListener("offline", () => tileZoom());
+window.__map = { zoom(alt) { const c = stepCity(cur()); G.pointOfView({ lat: c[2], lng: c[3], altitude: alt }, 0); }, tiles: () => tilesOn, eng: () => { let e = null; G.scene().traverse(o => { if (!e && 'tileUrl' in o) e = o; }); return e ? { has: !!e.tileUrl, level: e.level, vis: e.visible, kids: e.children.length, th: (e.thresholds||[]).slice(0,8) } : 'none'; }, st: () => ({ map: S.map, ready, online: navigator.onLine, alt: G && G.pointOfView().altitude, band }) };
 function setBand(alt) {
-  cloudFade(alt);
+  cloudFade(alt); tileZoom(alt);
   const nb = alt > 1.55 ? "far" : alt > 0.55 ? "mid" : "near";
   if (nb === band) return;
   band = nb; stage.dataset.z = nb;
@@ -2468,7 +2518,9 @@ $("#sProf").addEventListener("scroll", () => {
 let progScroll = false, cardT = 0, cardIdx = -1;
 function renderMapUI() {
   const st = tripStats();
-  $("#mapSub").textContent = `Jour ${st.day} · ${st.visited.length} pays · ${Math.round(st.km).toLocaleString("fr-FR")} km`;
+  const pre = preMap(), dl = Math.max(1, Math.ceil((START - nowD()) / 864e5)), dj = `${dl} jour${dl > 1 ? "s" : ""}`;
+  $("#mapSub").innerHTML = pre ? `<span class="pre">Départ dans ${dj}</span> · 1<sup>er</sup> février` : `Jour ${st.day} · ${st.visited.length} pays · ${Math.round(st.km).toLocaleString("fr-FR")} km`;
+  $("#bReplay").classList.toggle("gone", pre || S.steps.length < 2);
   $("#bDay").innerHTML = S.map === "day" ? I.sun : I.moon;
   const ci = cur(), c = stepCity(ci);
   $("#mapCards").innerHTML = S.steps.map((s, i) => {
@@ -2476,6 +2528,7 @@ function renderMapUI() {
     const next = S.steps[i + 1], dates = next ? `${fmtDate(s.date, { day: "numeric", month: "short" })} → ${fmtDate(next.date, { day: "numeric", month: "short" })}` : `depuis le ${fmtDate(s.date)}`;
     return `<button class="mcard" data-i="${i}"><span class="th" style="${th ? `background-image:url(${th})` : ""}"></span><span class="mt"><b>${esc(s.city)}${kk.f}</b><span class="l2">${dates}</span><span class="l3">${i === ci ? `<span class="nowt"><i></i>Maintenant · ${localTime(c[4])}</span>` : `${I.photo}${n}<span class="gap"></span>${I.heart}${r}`}</span></span></button>`;
   }).join("");
+  if (pre) $("#mapCards").innerHTML = `<button class="mcard pre" data-i="0"><span class="th plane">${I.plane}</span><span class="mt"><b>Prochaine étape : Phuket${C.TH.f}</b><span class="l2">Envol de Paris CDG le 1<sup>er</sup> février 2027</span><span class="l3"><span class="nowt"><i></i>Dans ${dj}</span></span></span></button>`;
   progScroll = true; scrollCardTo(cardIdx >= 0 && cardIdx < S.steps.length ? cardIdx : ci, true);
   setTimeout(() => progScroll = false, 400);
 }
@@ -2503,7 +2556,7 @@ $("#rpStop").addEventListener("click", () => stopReplay());
 $("#rpClose").addEventListener("click", () => stopReplay());
 $("#rpAgain").addEventListener("click", () => replay());
 $("#bDay").addEventListener("click", () => {
-  S.map = S.map === "day" ? "real" : "day"; if (dayNight) dayNight.dayOnly.value = S.map === "day" ? 1 : 0;
+  S.map = S.map === "day" ? "real" : "day"; if (dayNight) dayNight.dayOnly.value = S.map === "day" ? 1 : 0; tileZoom();
   $("#bDay").innerHTML = S.map === "day" ? I.sun : I.moon;
   toast(S.map === "day" ? "Carte toujours de jour" : "Jour et nuit en temps réel", S.map === "day" ? "Idéal pour bien voir les paysages" : "La nuit s'assombrit, les villes s'allument", S.map === "day" ? I.sun : I.moon);
 });
