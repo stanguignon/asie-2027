@@ -2,7 +2,7 @@
    - l'appli s'ouvre même sans réseau (dernière version gardée)
    - les photos privées sont chargées avec la connexion de la personne, puis gardées sur le téléphone
    - les notifications du voyage */
-const V = "asie8-app-8";
+const V = "asie8-app-9";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 let CONF = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
