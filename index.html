@@ -1221,6 +1221,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
+const BUILD = "06/12 20:58";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
@@ -3538,7 +3539,7 @@ function demoHTML() {
   if (adm) h += dRow("ob", "#0A84FF", I.hand, "Revoir l'accueil des proches", "Ce que voit un proche à sa première ouverture") + dRow("inst", "#30D158", I.dl, "Revoir l'écran d'installation", "Celui qui s'affiche dans le navigateur") + dRow("qr", "#5E5CE6", I.qr, "Le QR des magnets", "Le même pour tout le monde");
   else if (!standalone()) h += dRow("inst", "#30D158", I.dl, "Installer l'appli", "Pour l'ouvrir en plein écran depuis ton écran d'accueil");
   h += dRow("out", "#8E8E93", I.logout, "Se déconnecter", ME ? `Connecté${adm || /e$/i.test(ME.name) ? "" : ""} : ${esc(ME.name)}` : "") + `</div>`;
-  h += `<p class="dfoot">Asie 2027 · v8${LIVE ? "" : " · aperçu sur ce téléphone, rien n'est envoyé"}</p>`;
+  h += `<p class="dfoot">Asie 2027 · v8 · ${BUILD}${document.documentElement.classList.contains("and") ? " · Android" : ""}${standalone() ? " · installée" : ""}${matchMedia("(display-mode: fullscreen)").matches ? " · plein écran" : ""}${LIVE ? "" : " · aperçu sur ce téléphone, rien n'est envoyé"}</p>`;
   return h;
 }
 function openDemo() {

@@ -2,7 +2,7 @@
    - l'appli s'ouvre même sans réseau (dernière version gardée)
    - les photos privées sont chargées avec la connexion de la personne, puis gardées sur le téléphone
    - les notifications du voyage */
-const V = "asie8-app-7";
+const V = "asie8-app-8";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 let CONF = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -13,7 +13,7 @@ async function conf() {
   return CONF;
 }
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}));
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {
@@ -40,7 +40,7 @@ self.addEventListener("fetch", e => {
 });
 async function netFirst(req) {
   const c = await caches.open(V);
-  try { const r = await fetch(req, { cache: "no-store" }); if (r.ok) c.put("index.html", r.clone()); return r; }
+  try { const r = await fetch(new Request(req.url, { cache: "no-store", credentials: "same-origin" })); if (r.ok) c.put("index.html", r.clone()); return r; }
   catch (e) { return (await c.match("index.html")) || (await c.match("./")) || Response.error(); }
 }
 async function cacheFirst(req, name) {
