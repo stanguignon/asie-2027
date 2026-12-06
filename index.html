@@ -1023,6 +1023,11 @@ body.nous .tb.plus i{background:var(--priv);color:#fff}
 :root[data-look="light"] .bubble{background:#DCF8C6;color:#0b2a1b}
 .gate .steps div{align-items:center}
 
+/* Android : bords de l'appli fondus dans la barre d'état et la barre de navigation */
+html.and body::before,html.and body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:24}
+html.and body::before{top:0;height:16px;background:linear-gradient(var(--bg),transparent)}
+html.and body::after{bottom:0;height:22px;background:linear-gradient(transparent,var(--bg))}
+
 </style>
 </head>
 <body>
@@ -3707,6 +3712,8 @@ function toast(t, s, icon, priv) {
    ========================================================================== */
 const uuid = () => { try { return crypto.randomUUID(); } catch (e) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, "0")).join(""); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; } };
 const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+// Android : les barres du système restent opaques, on fond donc les bords de l'appli dans leur couleur (comme Instagram)
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("and");
 const genCode = () => { let c = ""; while (c.length < 6) for (const b of crypto.getRandomValues(new Uint8Array(12))) if (b < 248 && c.length < 6) c += ALPH[b % 31]; return c; };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const slugOf = s => norm(String(s || "")).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
