@@ -1042,6 +1042,8 @@ html.and .hdr{box-shadow:none!important;border-top:0!important}
 .mcard .th.plane svg{width:26px;height:26px}
 .mattr{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 182px);font:500 9px var(--ui);color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
 .mattr.on{opacity:1}
+/* le bouton « Arrêter » du replay, invisible hors replay, ne doit plus capter les doigts (il recouvrait les boutons en haut à droite) */
+body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
 
 </style>
 </head>
@@ -1236,7 +1238,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "06/12 23:43";
+const BUILD = "07/12 14:43";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
