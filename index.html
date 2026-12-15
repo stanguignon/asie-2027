@@ -1054,6 +1054,17 @@ body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
 .vdel.armed{background:#FF3B30;color:#fff}
 .vdel.armed small{color:rgba(255,255,255,.85)}
 
+
+/* repères selon le lieu */
+.pin.pk{display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--pa2),var(--pa1))}
+.pin.pk .pki{display:grid;place-items:center;width:56%;height:56%;pointer-events:none}
+.pin.pk .pki svg{width:100%;height:100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.pin .pfl{position:absolute;right:-5px;bottom:-4px;width:42%;height:42%;min-width:14px;min-height:14px;max-width:20px;max-height:20px;border-radius:50%;overflow:hidden;display:grid;box-shadow:0 0 0 1.5px #fff,0 2px 5px rgba(0,0,0,.45);pointer-events:none;z-index:1}
+.pin .pfl .flag{width:100%;height:100%;box-shadow:none}
+#stage[data-z="far"] .pin .pfl{display:none}
+.mcard .th.pk{display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--pa2),var(--pa1))}
+.mcard .th.pk .pki{display:grid;place-items:center;width:46%;height:46%}
+.mcard .th.pk .pki svg{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -1247,7 +1258,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "11/12 22:38";
+const BUILD = "15/12 21:58";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
@@ -1886,13 +1897,43 @@ function dots(upTo = S.steps.length - 1) {
   }
   return out;
 }
+/* type de lieu d'après son nom : aéroport, île, plage, montagne, temple, grande ville ; en France, la maison */
+const PK = {
+  home: { c: ["#F0472A", "#FFB547"], ic: sv('<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5V15h4v4.5"/>', false, 2.1) },
+  plane: { c: ["#3A2F8F", "#7C6CF0"], ic: I.plane },
+  island: { c: ["#0E8F7E", "#5ED39A"], ic: sv('<path d="M13 21c0-4-.3-7.5-1-10.5"/><path d="M12 10.5C10 7.5 6.5 7 4 8.5c3 .2 5.5.8 8 2z"/><path d="M12 10.5c1.5-3.5 5-4.5 7.5-3.5-3 .5-5.5 1.6-7.5 3.5z"/><path d="M12 10.5c-.5-3-2.5-5.5-5.5-6.5 2.5 1.8 4.3 4 5.5 6.5z"/><path d="M4 21h16"/>', false, 2) },
+  beach: { c: ["#0B8FB0", "#5FD6E0"], ic: sv('<circle cx="12" cy="8" r="3.2"/><path d="M2.5 15c2.4 0 2.4-2 4.75-2s2.4 2 4.75 2 2.4-2 4.75-2 2.4 2 4.75 2"/><path d="M2.5 19.5c2.4 0 2.4-2 4.75-2s2.4 2 4.75 2 2.4-2 4.75-2 2.4 2 4.75 2"/>', false, 2) },
+  mountain: { c: ["#2E6B4C", "#86B86A"], ic: sv('<path d="M2.5 20 9 8.5l4 7 2.5-4 6 8.5z"/><path d="m7.4 11.3 1.6 1.4 1.6-1.4"/>', false, 2) },
+  temple: { c: ["#B8641E", "#F2C14E"], ic: sv('<path d="M12 2.8v2.4"/><path d="M5 9.2c3-1 4.6-2.4 7-4 2.4 1.6 4 3 7 4z"/><path d="M7.5 9.2v3.2M16.5 9.2v3.2"/><path d="M4 15.4c3-1 5.2-2 8-3 2.8 1 5 2 8 3z"/><path d="M7 15.4V21M17 15.4V21M4 21h16"/>', false, 1.9) },
+  city: { c: ["#43478F", "#9A8CF0"], ic: sv('<path d="M3 21h18"/><path d="M5 21V10.5h5V21"/><path d="M10 21V4h7v17"/><path d="M17 21v-8h3v8"/><path d="M13 8h1.2M13 11h1.2M13 14h1.2"/>', false, 1.9) },
+  pin: { c: ["#5A5A66", "#9A9AA8"], ic: I.pin }
+};
+const PK_RX = [
+  ["plane", /a[ée]roport|airport|\b(cdg|ory|bkk|dmk|hkt|kbv|cnx|kix|nrt|hnd|icn|gmp|pek|pkx|pvg|sha|sin|dps|cgk|yia|kul|hkg)\b/i],
+  ["island", /^(koh|ko|gili|nusa|pulau|île|ile)\b|\bisland\b|-jima\b|-do\b|phi phi|phuket|jeju|okinawa|langkawi|lanta|tao\b|samui|phangan|lipe/i],
+  ["beach", /beach|plage|ao nang|krabi|railay|kata|patong|karon|khao lak|canggu|uluwatu|kuta|seminyak|amed|sanur|hua hin|pattaya|mirissa|nha trang|haeundae/i],
+  ["mountain", /bromo|ijen|rinjani|batur|fuji|mont|mount|zhangjiajie|huangshan|hakone|takayama|matsumoto|sapa|munduk|sidemen|khao sok|lijiang|pai\b|doi\b|seoraksan|hallasan|guilin|yangshuo|kamikochi|nikko/i],
+  ["temple", /temple|\bwat\b|pagode|borobudur|prambanan|kyoto|nara|gyeongju|xi.an|ayutthaya|sukhothai|chiang mai|chiang rai|yogyakarta|angkor|jeonju|ubud|kamakura|luang|bagan|hoi an/i],
+  ["city", /bangkok|tokyo|osaka|s[ée]oul|shanghai|p[ée]kin|beijing|singapour|singapore|jakarta|hong kong|busan|kuala lumpur|fukuoka|chengdu|hangzhou|hiroshima|yokohama|nagoya|sapporo|taipei|hano[iï]|saigon|ho chi minh|manille|shenzhen|guangzhou|kunming/i]
+];
+function placeKind(i) {
+  const s = S.steps[i], n = s.city || "";
+  for (const [k, rx] of PK_RX) if (rx.test(n)) return k;
+  if (s.cc === "FR") return "home";
+  if (s.mode === "boat") return "island";
+  return "pin";
+}
+const pkOf = i => { const kd = placeKind(i), a = C[S.steps[i].cc].a; return kd === "pin" ? { c: [a, `color-mix(in srgb, ${a} 55%, #fff)`], ic: I.pin } : PK[kd]; };
+const pkThumb = i => { const k = pkOf(i); return `<span class="th pk" style="--pa1:${k.c[0]};--pa2:${k.c[1]}"><span class="pki">${k.ic}</span></span>`; };
 function pinEl(d) {
   if (d.ghost) { const g = document.createElement("div"); g.className = "pin ghost"; g.innerHTML = `${I.plane}<span class="lbl">${esc(d.label)}</span>`; return g; }
   const i = d.i, s = S.steps[i], el = document.createElement("button"), th = stepThumb(i);
   el.className = "pin" + (i === cur() ? " cur" : "") + (i === selStep ? " sel" : "") + (RP.on && i > RP.reached ? " rp-hid" : "");
   el.setAttribute("aria-label", s.city);
   if (th) el.style.backgroundImage = `url(${th})`;
-  else el.insertAdjacentHTML("beforeend", `<span class="duo"><i style="background-image:url(${FACE.s})"></i><i style="background-image:url(${FACE.m})"></i></span>`);
+  else if (i === cur()) el.insertAdjacentHTML("beforeend", `<span class="duo"><i style="background-image:url(${FACE.s})"></i><i style="background-image:url(${FACE.m})"></i></span>`);
+  else { const k = pkOf(i); el.classList.add("pk"); el.style.setProperty("--pa1", k.c[0]); el.style.setProperty("--pa2", k.c[1]); el.insertAdjacentHTML("beforeend", `<span class="pki">${k.ic}</span>`); }
+  el.insertAdjacentHTML("beforeend", `<span class="pfl">${C[s.cc].f}</span>`);
   const nph = stepPhotos(i).length;
   el.insertAdjacentHTML("beforeend", (nph > 1 ? `<span class="n">${nph}</span>` : "") + `<span class="lbl">${esc(s.city)}</span>`);
   el.dataset.i = i;
@@ -1918,11 +1959,11 @@ function refreshLayers() {
 }
 /* avant le départ : le vol prévu vers Phuket, en pointillés */
 const FIRST = [7.88, 98.39];
-const preMap = () => nowD() < START && S.steps.length === 1;
+const preMap = () => nowD() < START;
 function preLeg() {
-  const a = stepCity(0), A = [a[2], a[3]], D = hav(A, FIRST), n = 110, h = Math.min(0.2, Math.max(0.035, D / 9500 * 0.17)), pts = [];
+  const a = stepCity(S.steps.length - 1), A = [a[2], a[3]], D = hav(A, FIRST), n = 110, h = Math.min(0.2, Math.max(0.035, D / 9500 * 0.17)), pts = [];
   for (let k = 0; k <= n; k++) { const t = k / n, p = gcInterp(A, FIRST, t); pts.push([p[0], p[1], 0.0016 + h * Math.sin(Math.PI * t)]); }
-  return { i: 0, fl: true, pts, pre: true };
+  return { i: S.steps.length - 1, fl: true, pts, pre: true };
 }
 /* image satellite nette quand on zoome (mode jour, en ligne) ; le globe habituel reste dessous pendant le chargement */
 const TILE_URL = (x, y, l) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
@@ -1947,7 +1988,7 @@ function tileZoom(alt) {
   const at = $("#mapAttr"); if (at) at.classList.toggle("on", want);
 }
 addEventListener("online", () => tileZoom()); addEventListener("offline", () => tileZoom());
-window.__map = { zoom(alt) { const c = stepCity(cur()); G.pointOfView({ lat: c[2], lng: c[3], altitude: alt }, 0); }, tiles: () => tilesOn, eng: () => { let e = null; G.scene().traverse(o => { if (!e && 'tileUrl' in o) e = o; }); return e ? { has: !!e.tileUrl, level: e.level, vis: e.visible, kids: e.children.length, th: (e.thresholds||[]).slice(0,8) } : 'none'; }, st: () => ({ map: S.map, ready, online: navigator.onLine, alt: G && G.pointOfView().altitude, band }) };
+window.__map = { pov: p => G.pointOfView(p, 0), redraw: () => refreshLayers(), zoom(alt) { const c = stepCity(cur()); G.pointOfView({ lat: c[2], lng: c[3], altitude: alt }, 0); }, tiles: () => tilesOn, eng: () => { let e = null; G.scene().traverse(o => { if (!e && 'tileUrl' in o) e = o; }); return e ? { has: !!e.tileUrl, level: e.level, vis: e.visible, kids: e.children.length, th: (e.thresholds||[]).slice(0,8) } : 'none'; }, st: () => ({ map: S.map, ready, online: navigator.onLine, alt: G && G.pointOfView().altitude, band }) };
 function setBand(alt) {
   cloudFade(alt); tileZoom(alt);
   const nb = alt > 1.55 ? "far" : alt > 0.55 ? "mid" : "near";
@@ -2252,7 +2293,7 @@ function preTripHTML() {
   </section>`;
 }
 function tripHTML() {
-  if (nowD() < START && S.steps.length <= 1) return preTripHTML();
+  if (nowD() < START) return preTripHTML();
   const ci = cur(), s = S.steps[ci], c = stepCity(ci), k = C[c[1]], v = P[S.viewer], st = tripStats();
   const lt = localTime(c[4]), dh = Math.round((tzOff(c[4]) - tzOff(HOME_TZ)) / 60), hr = localHour(c[4]);
   const part = hr < 5 ? "nuit" : hr < 12 ? "matin" : hr < 18 ? "après-midi" : hr < 22 ? "soirée" : "nuit";
@@ -2538,9 +2579,9 @@ function renderMapUI() {
   $("#mapCards").innerHTML = S.steps.map((s, i) => {
     const kk = C[stepCity(i)[1]], th = stepThumb(i), n = stepPhotos(i).length, r = s.posts.reduce((a, p) => a + (pubPh(p).length ? totR(p) : 0), 0);
     const next = S.steps[i + 1], dates = next ? `${fmtDate(s.date, { day: "numeric", month: "short" })} → ${fmtDate(next.date, { day: "numeric", month: "short" })}` : `depuis le ${fmtDate(s.date)}`;
-    return `<button class="mcard" data-i="${i}"><span class="th" style="${th ? `background-image:url(${th})` : ""}"></span><span class="mt"><b>${esc(s.city)}${kk.f}</b><span class="l2">${dates}</span><span class="l3">${i === ci ? `<span class="nowt"><i></i>Maintenant · ${localTime(c[4])}</span>` : `${I.photo}${n}<span class="gap"></span>${I.heart}${r}`}</span></span></button>`;
+    return `<button class="mcard" data-i="${i}">${th ? `<span class="th" style="background-image:url(${th})"></span>` : pkThumb(i)}<span class="mt"><b>${esc(s.city)}${kk.f}</b><span class="l2">${dates}</span><span class="l3">${i === ci ? `<span class="nowt"><i></i>Maintenant · ${localTime(c[4])}</span>` : `${I.photo}${n}<span class="gap"></span>${I.heart}${r}`}</span></span></button>`;
   }).join("");
-  if (pre) $("#mapCards").innerHTML = `<button class="mcard pre" data-i="0"><span class="th plane">${I.plane}</span><span class="mt"><b>Prochaine étape : Phuket${C.TH.f}</b><span class="l2">Envol de Paris CDG le 1<sup>er</sup> février 2027</span><span class="l3"><span class="nowt"><i></i>Dans ${dj}</span></span></span></button>`;
+  if (pre && S.steps.length === 1) $("#mapCards").innerHTML = `<button class="mcard pre" data-i="0"><span class="th plane">${I.plane}</span><span class="mt"><b>Prochaine étape : Phuket${C.TH.f}</b><span class="l2">Envol de Paris CDG le 1<sup>er</sup> février 2027</span><span class="l3"><span class="nowt"><i></i>Dans ${dj}</span></span></span></button>`;
   progScroll = true; scrollCardTo(cardIdx >= 0 && cardIdx < S.steps.length ? cardIdx : ci, true);
   setTimeout(() => progScroll = false, 400);
 }
@@ -3990,6 +4031,15 @@ const Remote = {
       adm ? this.all("profiles") : [], adm ? this.q(this.sb.from("kv").select("val").eq("key", "book").maybeSingle()) : null
     ]);
     const D = { me: Object.assign({}, me, { admin: adm }), people, profiles, steps, posts, photos, reactions, comments, activity, book: kv && kv.val || null };
+    /* ménage (Stan & Marion) : une étape restée sans aucune publication depuis plus d'une heure disparaît de la carte */
+    if (adm) {
+      const used = new Set(posts.map(x => x.step_id).filter(Boolean)), old = Date.now() - 36e5;
+      const orphan = steps.filter(x => !/^00000000-0000-4000-8000/.test(x.id) && !used.has(x.id) && new Date(x.created_at || 0).getTime() < old);
+      if (orphan.length) {
+        const { error } = await this.sb.from("steps").delete().in("id", orphan.map(x => x.id));
+        if (error) console.warn("étapes vides", error); else D.steps = steps.filter(x => !orphan.includes(x));
+      }
+    }
     if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) D.urls = await this.signed(photos);
     return D;
   },
@@ -4153,7 +4203,7 @@ async function deletePost(id) {
   const f = findPost(id); if (!f) return;
   if (mockMode()) { toast("Mode test : rien n'est supprimé", "Tu agis à la place d'un proche, pour voir", I.eye); return; }
   let step_id = null;
-  if (!f.fam && f.si > 0) { const st = S.steps[f.si]; if (!st.posts.some(x => x.id !== id) && st.id !== ORIGIN.id && !/^00000000-0000-4000-8000/.test(st.id)) step_id = st.id; }
+  if (!f.fam && f.si >= 0) { const st = S.steps[f.si]; if (!st.posts.some(x => x.id !== id) && st.id !== ORIGIN.id && !/^00000000-0000-4000-8000/.test(st.id)) step_id = st.id; }
   closeSheets(); if (typeof closeLB === "function" && LB.open) closeLB(true);
   const pi = OUT.jobs.findIndex(j => j.kind === "savePost" && j.post.id === id);
   if (pi > 0 || (pi === 0 && !OUT.busy)) {
