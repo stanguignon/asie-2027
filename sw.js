@@ -2,7 +2,7 @@
    - l'appli s'ouvre même sans réseau (dernière version gardée)
    - les photos privées sont chargées avec la connexion de la personne, puis gardées sur le téléphone
    - les notifications du voyage */
-const V = "asie8-app-10";
+const V = "asie8-app-11";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 let CONF = null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -79,7 +79,7 @@ async function photo(path) {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data.json(); } catch (x) { d = { title: "Asie 2027", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Asie 2027", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "asie", renotify: true, data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "Asie 2027", Object.assign({ body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", tag: d.tag || "asie", renotify: true, data: { url: d.url || "./" } }, d.image ? { image: d.image } : {})));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
