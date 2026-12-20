@@ -1356,7 +1356,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "20/12 20:34";
+const BUILD = "20/12 20:36";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T11:25:00+01:00"), ARRIVE = new Date("2027-02-02T09:50:00+07:00");
@@ -3827,7 +3827,7 @@ function myAvHTML() {
   const adm = S.realAdmin, has = adm ? (/^stan/i.test(ME.name) ? FACE.s !== FACE0.s : FACE.m !== FACE0.m) : !!(P[ME.id] && P[ME.id].img);
   const pic = adm ? avAdm({ n: ME.name }, 56) : av(ME.id, 56);
   return `<div class="glabel">Ma photo de profil</div><div class="list"><div class="row myav">${pic}<div class="mt"><b>${esc(ME.name)}</b><small>${adm ? "Sur la carte, le fil et votre profil" : "À côté de tes cœurs et de tes petits mots"}</small></div>
-    <span class="myavb">${has ? `<button class="pill2" data-av="del" aria-label="Retirer ma photo">${I.x}</button>` : ""}<button class="pill2 on" data-av="set">${has ? "Changer" : "Ajouter"}</button></span></div></div>`;
+    <span class="myavb">${has ? `<button class="pill2" data-av="del" aria-label="Retirer ma photo">${I.x}</button>` : ""}<button class="pill2 on" data-av="set">${has || adm ? "Changer" : "Ajouter"}</button></span></div></div>`;
 }
 async function squareJpeg(file, size = 320) {
   let src; try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { src = await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = URL.createObjectURL(file); }); }
