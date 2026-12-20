@@ -1075,6 +1075,64 @@ body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
 .mcard .th.pk{display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--pa2),var(--pa1))}
 .mcard .th.pk .pki{display:grid;place-items:center;width:46%;height:46%}
 .mcard .th.pk .pki svg{width:100%;height:100%}
+
+/* nouveau look */
+body{--like:#FF6A3D;--live:#FF6A3D}
+.tb.plus i,body.nous .tb.plus i{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#1A0E05}
+.prog .bar{background:linear-gradient(90deg,var(--brand1),var(--brand2))}
+.pn.todo i .flag{filter:saturate(.35);opacity:.55}
+.pn.cur i{box-shadow:0 0 0 2px var(--elev),0 0 0 4px var(--cc,var(--live))}
+.chap{position:relative;isolation:isolate}
+.chap::before{content:"";position:absolute;inset:0 0 -40px 0;z-index:-1;pointer-events:none;background:radial-gradient(70% 120% at 0 0,color-mix(in srgb,var(--cc,transparent) 26%,transparent),transparent 72%)}
+.chap b{font-size:24px}
+.chap small em{font-style:normal;font-weight:700;letter-spacing:.02em;color:var(--cc,var(--ink2))}
+/* accueil avant départ */
+.trip.pre .pk1{font:700 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--brand2)}
+.trip.pre .cd{margin-top:6px;align-items:center;gap:12px}
+.trip.pre .cd b{font-size:84px;font-weight:800;line-height:.95;letter-spacing:-.05em;background:linear-gradient(180deg,#FFC76A,#FF5A36);-webkit-background-clip:text;background-clip:text}
+.trip.pre .cd span{font:600 18px/1.25 var(--ui);color:var(--ink)}
+.trip.pre .arc{position:relative;height:120px;margin:6px -6px 0}
+.trip.pre .arc>svg{position:absolute;left:0;top:0;width:100%;height:96px;overflow:visible}
+.trip.pre .arc .d1,.trip.pre .arc .d2{position:absolute;top:77px;width:10px;height:10px;border-radius:50%;transform:translateX(-50%)}
+.trip.pre .arc .d1{left:4.375%;background:var(--brand1)}.trip.pre .arc .d2{left:95.625%;background:var(--brand2)}
+.trip.pre .arc .pl{position:absolute;left:50%;top:13px;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:#fff;transform:rotate(10deg)}
+.trip.pre .arc .pl svg{width:15px;height:15px}
+.trip.pre .arc .a{position:absolute;bottom:0;display:flex;align-items:center;gap:7px;font:700 13px var(--ui)}
+.trip.pre .arc .a small{font:500 12px var(--ui);color:var(--ink2)}
+.trip.pre .arc .a.l{left:6px}.trip.pre .arc .a.r{right:6px}
+.trip.pre .arc .flag{--fs:18px}
+.await{padding:2px 0 12px}
+.awhd{display:flex;align-items:baseline;justify-content:space-between;padding:14px 20px 10px}
+.awhd b{font:800 22px var(--ui);letter-spacing:-.02em}
+.awhd small{font:500 13px var(--ui);color:var(--ink2)}
+.awr{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.awr::-webkit-scrollbar{display:none}
+.awc{flex:none;width:150px;height:184px;border-radius:22px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;scroll-snap-align:start}
+.awt{display:flex;align-items:center;justify-content:space-between}
+.awt .flag{--fs:24px}
+.awt small{font:700 11px var(--ui)}
+.awh{margin-top:auto;font:600 20px/1.2 var(--ui)}
+.awh.sm{font-size:14px}
+.awc b{font:800 21px/1.15 var(--ui);letter-spacing:-.02em}
+.awc>small{margin-top:2px;font:600 12px var(--ui);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awn{display:flex;align-items:center;gap:10px;padding:16px 20px 4px;font:500 13px/1.35 var(--ui);color:var(--ink2)}
+.awn svg{width:18px;height:18px;color:var(--brand2);flex:none}
+/* grande photo */
+.post.big .mwrap{margin:0 12px;border-radius:22px;overflow:hidden}
+.post.big .bigcap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:46px 16px 14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.74));color:#fff;pointer-events:none}
+.post.big .bigcap small{display:flex;align-items:center;gap:5px;font:600 12px var(--ui);color:#FFE1C2}
+.post.big .bigcap small svg{width:14px;height:14px}
+.post.big .bigcap b{display:block;font:800 26px/1.1 var(--ui);letter-spacing:-.02em}
+.post.big .dotrow{margin-top:8px}
+.fmtseg button{height:36px;font-size:14px}
+.fmtseg button.on[data-fmt="big"]{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#1A0E05}
+/* animations */
+.acts [data-a="like"]{position:relative}
+.acts .liked.pop::after{content:"";position:absolute;left:21px;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;animation:burst .6s var(--out) forwards}
+@keyframes burst{0%{opacity:1;box-shadow:0 0 0 0 #FFB443,0 0 0 0 #FF6A3D,0 0 0 0 #FFB443,0 0 0 0 #FF6A3D,0 0 0 0 #FFB443,0 0 0 0 #FF6A3D}100%{opacity:0;box-shadow:0 -19px 0 -1px #FFB443,17px -9px 0 -1px #FF6A3D,17px 9px 0 -1px #FFB443,0 19px 0 -1px #FF6A3D,-17px 9px 0 -1px #FFB443,-17px -9px 0 -1px #FF6A3D}}
+.pin.drop{animation:pinDrop .6s var(--spring) both}
+@keyframes pinDrop{0%{translate:0 -28px;opacity:0}60%{opacity:1}100%{translate:0 0;opacity:1}}
+@media (prefers-reduced-motion: reduce){.pin.drop,.acts .liked.pop::after{animation:none}}
 </style>
 </head>
 <body>
@@ -1158,6 +1216,8 @@ body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
     <div id="gFor"><div class="glabel">Pour qui ?</div><div class="forseg" id="pFor"></div></div>
     <div class="group"><div class="glabel">Photos</div><div class="pgrid" id="pgrid"></div></div>
     <div id="cmpLine"></div>
+    <div class="group" id="gFmt" hidden><div class="glabel">Format</div><div class="seg fmtseg" id="pFmt"><button type="button" data-fmt="classic">Classique</button><button type="button" data-fmt="big">Grande photo</button></div>
+      <p class="note" id="pFmtNote"></p></div>
     <div class="group" id="gSel" hidden>
       <div class="glabel"><span>Photo par photo</span><small>Touche pour changer</small></div>
       <div class="selstrip" id="selStrip"></div>
@@ -1268,7 +1328,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "20/12 16:46";
+const BUILD = "20/12 19:25";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
@@ -1944,6 +2004,8 @@ function pinEl(d) {
   else if (i === cur()) el.insertAdjacentHTML("beforeend", `<span class="duo"><i style="background-image:url(${FACE.s})"></i><i style="background-image:url(${FACE.m})"></i></span>`);
   else { const k = pkOf(i); el.classList.add("pk"); el.style.setProperty("--pa1", k.c[0]); el.style.setProperty("--pa2", k.c[1]); el.insertAdjacentHTML("beforeend", `<span class="pki">${k.ic}</span>`); }
   el.insertAdjacentHTML("beforeend", `<span class="pfl">${C[s.cc].f}</span>`);
+  if (S.tab === "map" && PINS_DROPPED && !PIN_SEEN.has(s.id) && !reduceMo()) { el.classList.add("drop"); el.style.animationDelay = "120ms"; }
+  PIN_SEEN.add(s.id);
   const nph = stepPhotos(i).length;
   el.insertAdjacentHTML("beforeend", (nph > 1 ? `<span class="n">${nph}</span>` : "") + `<span class="lbl">${esc(s.city)}</span>`);
   el.dataset.i = i;
@@ -2165,6 +2227,7 @@ function go(tab, si = null) {
   if (prev !== tab) moveInd(true);
   if (tab === "map") {
     ensureGlobe(); globeOn();
+    if (!PINS_DROPPED) { PINS_DROPPED = true; setTimeout(dropPins, 450); }
     if (!ready) return;
     if (!introDone) intro();
     else if (si != null) { focusStep(si); scrollCardTo(si); }
@@ -2293,14 +2356,16 @@ function tripStats() {
 }
 function preTripHTML() {
   const d = Math.max(1, Math.ceil((START - nowD()) / 864e5)), adm = S.viewer === "us";
+  const card = (cc, n) => { const k = C[cc], a = k.a; return `<div class="awc" style="--c1:color-mix(in srgb, ${a} 88%, #000);--c2:color-mix(in srgb, ${a} 42%, #000)"><div class="awt">${k.f}<small>${n + 1}/${TRIP.length}</small></div><span class="awh${k.hi.length > 10 ? " sm" : ""}">${esc(k.hi)}</span><b>${esc(k.n)}</b><small>${esc(k.loc)}</small></div>`; };
   return `<section class="trip pre" aria-label="Avant le départ">
-    <div class="t1"><span class="hi">${adm ? "Bientôt le grand départ" : `Bonjour ${esc(P[S.viewer].n)}`}</span></div>
-    <div class="cd"><b>${d}</b><span>jour${d > 1 ? "s" : ""} avant le départ</span></div>
-    <div class="route">${C.FR.f}<span>Paris CDG</span><i></i>${I.plane}<i></i>${C.TH.f}<span>Phuket</span></div>
-    <div class="home">Envol le <b>1ᵉʳ février 2027</b> · arrivée à Phuket le 2 février</div>
-    <div class="prog">${TRIP.map(cc => `<button class="pn todo" disabled aria-label="${C[cc].n}"><i>${C[cc].f}</i><small>${esc(C[cc].n.split(" ")[0])}</small></button>`).join("")}</div>
-    <div class="tf"><span><b>${TRIP.length}</b> pays</span><span>environ <b>7</b> mois</span><span>premières photos le <b>2 février</b></span></div>
-  </section>`;
+    <div class="pk1">${adm ? "Le grand départ" : `Bonjour ${esc(P[S.viewer].n)}`}</div>
+    <div class="cd"><b data-cnt="${d}">${d}</b><span>jour${d > 1 ? "s" : ""}<br>avant Phuket</span></div>
+    <div class="arc"><svg viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true"><path d="M14 82 C 96 8, 224 8, 306 82" fill="none" stroke="var(--brand2)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="d1"></i><i class="d2"></i><span class="pl">${I.plane}</span>
+      <div class="a l">${C.FR.f}<b>Paris CDG</b><small>1ᵉʳ fév.</small></div><div class="a r"><small>2 fév.</small><b>Phuket</b>${C.TH.f}</div></div>
+  </section>
+  <section class="await" aria-label="Ce qui nous attend"><div class="awhd"><b>Ce qui nous attend</b><small>${TRIP.length} pays · ~7 mois</small></div>
+    <div class="awr">${TRIP.map(card).join("")}</div>
+    <div class="awn">${I.bell}<span>Premières photos le 2 février, de Phuket : on vous prévient.</span></div></section>`;
 }
 function tripHTML() {
   if (nowD() < START) return preTripHTML();
@@ -2323,8 +2388,8 @@ function tripHTML() {
       <div class="clock"><b>${lt}</b><small>${wxSpan(c[1], c[2], c[3])}${part}</small></div>
     </div>
     <div class="home">${home}</div>
-    <div class="prog"><span class="bar" style="width:calc((100% - 22px) * ${pct.toFixed(3)})"></span>${TRIP.map(cc => { const done = st.visited.includes(cc), isCur = cc === curCC; return `<button class="pn ${isCur ? "cur" : done ? "" : "todo"}" ${done ? `data-a="cc" data-cc="${cc}"` : "disabled"} aria-label="${C[cc].n}"><i>${C[cc].f}</i><small>${esc(C[cc].n.split(" ")[0])}</small></button>`; }).join("")}</div>
-    <div class="tf"><span>Jour <b>${st.day}</b></span><span><b>${st.visited.length}</b> pays sur ${TRIP.length}</span><span><b>${Math.round(st.km).toLocaleString("fr-FR")}</b> km parcourus</span></div>
+    <div class="prog"><span class="bar" style="width:calc((100% - 22px) * ${pct.toFixed(3)})"></span>${TRIP.map(cc => { const done = st.visited.includes(cc), isCur = cc === curCC; return `<button class="pn ${isCur ? "cur" : done ? "" : "todo"}" style="--cc:${C[cc].a}" ${done ? `data-a="cc" data-cc="${cc}"` : "disabled"} aria-label="${C[cc].n}"><i>${C[cc].f}</i><small>${esc(C[cc].n.split(" ")[0])}</small></button>`; }).join("")}</div>
+    <div class="tf"><span>Jour <b>${st.day}</b></span><span><b>${st.visited.length}</b> pays sur ${TRIP.length}</span><span><b data-cnt="${Math.round(st.km)}">${Math.round(st.km).toLocaleString("fr-FR")}</b> km parcourus</span></div>
   </section>`;
 }
 function likesHTML(p, fam) {
@@ -2365,7 +2430,8 @@ function postHTML(it, n = 0) {
   const allPriv = phs.length && phs.every(x => x.priv), nPriv = phs.filter(x => x.priv).length, nous = inNous();
   const pill = (p.pending ? `<span class="ppill pd">${I.cloudUp}En attente</span>` : "") + (nous ? (allPriv ? `<span class="ppill pv">${I.lockF}Rien que nous</span>` : nPriv ? `<span class="ppill pv">${I.lockF}${nPriv} privée${nPriv > 1 ? "s" : ""}</span>` : p.aud === "proche" ? `<span class="ppill pr">${I.users}Famille proche</span>` : `<span class="ppill fm">${I.fam}Tous</span>`) : p.aud === "proche" && !fam ? `<span class="ppill pr">${I.users}Famille proche</span>` : "");
   const lazy = n > 1 ? ` loading="lazy"` : "";
-  return `<article class="post" id="post-${p.id}" data-id="${p.id}">
+  const big = !fam && p.fmt === "big";
+  return `<article class="post${big ? " big" : ""}" id="post-${p.id}" data-id="${p.id}">
     <header class="phd">
       ${av(by, 32)}
       <div class="who"><b>${esc(P[by].n)}${pill}</b>
@@ -2376,11 +2442,30 @@ function postHTML(it, n = 0) {
       <div class="media" data-n="${phs.length}">${phs.map((x, j) => `<div class="sl" data-n="${j}"><img class="si" src="${IMG[x.k].full}" alt=""${lazy} decoding="async" draggable="false">${x.priv && !allPriv ? `<span class="lockb">${I.lockF}Rien que nous</span><span class="pv-veil"></span>` : ""}</div>`).join("")}</div>
       ${phs.length > 1 ? `<span class="cnt">1/${phs.length}</span>` : ""}
       <span class="zhint">${I.zoom}Pince pour zoomer</span>
+      ${big ? `<div class="bigcap"><small>${I.pin}${esc(k.n)} · ${new Date(p.d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</small><b>${esc(S.steps[si].city)}</b></div>` : ""}
       <span class="mheart">${I.heartF}</span>
     </div>
     ${phs.length > 1 ? `<div class="dotrow">${phs.map((_, j) => `<i class="${j ? "" : "on"}"></i>`).join("")}</div>` : ""}
     <div class="pbody">${postBodyHTML(it)}</div>
   </article>`;
+}
+const CNT_DONE = new Set(), reduceMo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUps() {
+  $$("[data-cnt]").forEach(el => {
+    const to = +el.dataset.cnt, key = el.closest(".pre") ? "cd" : "km";
+    if (CNT_DONE.has(key) || !(to > 0)) return; CNT_DONE.add(key);
+    if (reduceMo()) return;
+    const t0 = performance.now(), dur = Math.min(1400, 500 + to / 4), fmt = v => Math.round(v).toLocaleString("fr-FR");
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); if (el.isConnected) el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(step);
+  });
+}
+const _renderFeed0 = renderFeed;
+renderFeed = function () { const r = _renderFeed0.apply(this, arguments); try { countUps(); } catch (e) {} return r; };
+const PIN_SEEN = new Set(); let PINS_DROPPED = false;
+function dropPins() {
+  if (reduceMo()) return;
+  $$(".pin").forEach((p, i) => { p.classList.remove("drop"); void p.offsetWidth; p.style.animationDelay = Math.min(i, 12) * 70 + "ms"; p.classList.add("drop"); });
 }
 function chapDates(ch) {
   const a = S.steps[ch.steps[0]].date, nx = S.steps[ch.steps[ch.steps.length - 1] + 1];
@@ -2397,13 +2482,13 @@ function renderFeed() {
         const ci = chs.findIndex(c => c.cc === cc);
         h += cc === "FR"
           ? `<div class="chap">${C.FR.f}<span><b>Le départ</b><small>${esc(S.steps[0].city)} · ${fmtDate(S.steps[0].date, { day: "numeric", month: "long" })}</small></span></div>`
-          : `<div class="chap">${C[cc].f}<span><b>${esc(C[cc].n)}</b><small>Chapitre ${ci + 1} · ${chapDates(chs[ci])}</small></span></div>`;
+          : `<div class="chap" style="--cc:${C[cc].a}">${C[cc].f}<span><b>${esc(C[cc].n)}</b><small><em>Chapitre ${ci + 1}</em> · ${chapDates(chs[ci])}</small></span></div>`;
         lastCC = cc;
       }
     }
     h += postHTML(it, n);
   });
-  if (!items.length) h += `<div class="empty"><b>Rien pour l'instant</b>${nowD() < START ? "Les premières photos arriveront de Phuket, le 2 février." : "Les photos apparaîtront ici dès la première étape."}</div>`;
+  if (!items.length && nowD() >= START) h += `<div class="empty"><b>Rien pour l'instant</b>Les photos apparaîtront ici dès la première étape.</div>`;
   else h += `<div class="endf"><i>${I.check}</i><b>Tu es à jour</b>${inNous() ? "Tout votre carnet est là, prêt pour le livre." : "Tu as vu toutes les photos du voyage."}</div>`;
   $("#feedBody").innerHTML = h;
 }
@@ -3350,13 +3435,19 @@ const samePlace = (a, b) => !!a && !!b && a.cc === b.cc && (a.city === b.city ||
 function openPost() {
   if (S.realAdmin && S.viewer !== "us") return toast("Tu regardes l'appli comme un proche", "Reviens sur « Stan & Marion » pour publier", I.eye);
   const adm = isAdmin();
+  NP.fmt = "classic";
   NP.aud = adm && inNous() ? "us" : "all"; NP.photos = []; NP.pending = []; NP.tmode = "plane"; NP.exifCity = null; NP.geo = false; NP.q = ""; NP.res = [];
   NP.place = adm && S.steps[cur()].cc !== "FR" ? curPlace() : null;
   $("#pTitle").value = ""; $("#pText").value = "";
-  $("#gFor").hidden = !adm;
+  $("#gFor").hidden = !adm; $("#gFmt").hidden = !adm; renderFmt();
   renderFor(); renderPicker(); renderPlace(); renderSel(); renderCmp(); layoutPost(); validate();
   openModal("#mPost");
 }
+function renderFmt() {
+  $$("#pFmt button").forEach(b => b.classList.toggle("on", b.dataset.fmt === NP.fmt));
+  $("#pFmtNote").textContent = NP.fmt === "big" ? "La 1ʳᵉ photo prend toute la largeur, avec le lieu écrit dessus." : "La grille habituelle, photo après photo.";
+}
+$("#pFmt").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; NP.fmt = b.dataset.fmt; renderFmt(); });
 function renderFor() {
   const n = Object.keys(P).length - 1, np = Object.keys(P).filter(isProche).length;
   const opts = [
@@ -3615,7 +3706,7 @@ $("#bPub").addEventListener("click", () => {
   let si = cur(), newStep = null;
   if (isNew) { newStep = { id: uuid(), city: pl.city, cc: pl.cc, lat: pl.lat, lng: pl.lng, tz: pl.tz, date: localDay(pl.tz), mode: NP.tmode, posts: [] }; S.steps.push(newStep); si = cur(); }
   const allPriv = ph.every(x => x.priv), aud = NP.aud === "us" || allPriv ? "us" : NP.aud;
-  const post = { id: uuid(), d: now, t: $("#pTitle").value.trim() || (aud === "us" ? `Journal · ${pl.city}` : `On est à ${pl.city} !`), x: $("#pText").value.trim(), aud, ph, r: {}, who: [], com: [], pending: true };
+  const post = { fmt: NP.fmt || "classic", id: uuid(), d: now, t: $("#pTitle").value.trim() || (aud === "us" ? `Journal · ${pl.city}` : `On est à ${pl.city} !`), x: $("#pText").value.trim(), aud, ph, r: {}, who: [], com: [], pending: true };
   post.priv = allPriv || aud === "us";
   S.steps[si].posts.push(post);
   const acts = [];
@@ -3625,7 +3716,7 @@ $("#bPub").addEventListener("click", () => {
   }
   OPS.savePost({
     step: newStep ? { id: newStep.id, city: newStep.city, cc: newStep.cc, lat: newStep.lat, lng: newStep.lng, tz: newStep.tz, day: newStep.date, mode: newStep.mode } : null,
-    post: { id: post.id, kind: "trip", step_id: S.steps[si].id, title: post.t, body: post.x, aud, created_at: now },
+    post: Object.assign({ id: post.id, kind: "trip", step_id: S.steps[si].id, title: post.t, body: post.x, aud, created_at: now }, post.fmt === "big" ? { fmt: "big" } : {}),
     photos: taken, acts, notify: post.priv ? null : "post"
   });
   closeModal(); markDirty(); refreshLayers();
@@ -3895,9 +3986,9 @@ function seedPreview() {
   post("p0", "trip", "s0", "u-stan", "Le grand départ", "Les sacs sont bouclés, Mamie a versé sa petite larme (nous aussi). Prochain arrêt : Phuket, après une escale à Doha.", "all", "2027-02-01T07:30:00+01:00", [["depart"]]);
   post("p1", "trip", "s1", "u-stan", "On est arrivés en Thaïlande !", "Dix-sept heures de voyage, une douche, et un coucher de soleil sur la plage de Kata. On y est vraiment.", "all", "2027-02-02T19:00:00+07:00", [["beach"], ["sunset", true]]);
   post("p2", "trip", "s2", "u-marion", "La forêt de Khao Lak", "Matinée au sanctuaire d'éléphants, après-midi à marcher sous la canopée. Il fait 33 degrés à l'ombre.", "all", "2027-02-07T18:00:00+07:00", [["jungle"]]);
-  post("p3", "trip", "s3", "u-stan", "Falaises et eau turquoise", "Bateau entre les pitons calcaires le matin, snorkeling à Maya Bay l'après-midi. On a du mal à repartir.", "all", "2027-02-13T17:30:00+07:00", [["karst"]]);
+  post("p3", "trip", "s3", "u-stan", "Falaises et eau turquoise", "Bateau entre les pitons calcaires le matin, snorkeling à Maya Bay l'après-midi. On a du mal à repartir.", "all", "2027-02-13T17:30:00+07:00", [["karst"]], { fmt: "big" });
   post("p4", "trip", "s4", "u-marion", "Rien que pour la famille", "Le marché de nuit de Krabi : on a goûté au durian. Verdict de Stan : plus jamais.", "proche", "2027-02-18T21:00:00+07:00", [["market"]]);
-  post("p5", "trip", "s5", "u-stan", "Bangkok, enfin", "Temples dorés le matin, tuk-tuk beaucoup trop rapide le soir. Une ville incroyable.", "all", "2027-02-25T20:00:00+07:00", [["temple"], ["city"]]);
+  post("p5", "trip", "s5", "u-stan", "Bangkok, enfin", "Temples dorés le matin, tuk-tuk beaucoup trop rapide le soir. Une ville incroyable.", "all", "2027-02-25T20:00:00+07:00", [["temple"], ["city"]], { fmt: "big" });
   post("p5j", "trip", "s5", "u-marion", "Journal · Bangkok", "Notre dernière soirée en Thaïlande, sur le toit de l'auberge. Rien que pour nous, pour le livre.", "us", "2027-03-02T22:00:00+07:00", [["lanterns", true]]);
   post("p6", "trip", "s6", "u-stan", "Pékin sous le froid sec", "Changement de décor : 2 degrés, la Grande Muraille presque pour nous seuls, et des raviolis à chaque repas.", "all", "2027-03-05T16:00:00+08:00", [["mountains"]]);
   post("f1", "fam", null, "u-sandrine", "", "Pendant ce temps, Étretat sous la pluie. Vous ne manquez rien !", "all", "2027-03-06T15:00:00+01:00", [["etretat"]], { loc: "Étretat", cc: "FR" });
@@ -4071,7 +4162,9 @@ const Remote = {
   async savePost(j) {
     const sb = this.sb;
     if (j.step) await this.q(sb.from("steps").upsert(j.step));
-    await this.q(sb.from("posts").upsert(Object.assign({}, j.post, { author: this.uid })));
+    const row = Object.assign({}, j.post, { author: this.uid });
+    try { await this.q(sb.from("posts").upsert(row)); }
+    catch (e) { if (!("fmt" in row) || !/fmt/.test(String(e && (e.message || e.details || e)))) throw e; delete row.fmt; await this.q(sb.from("posts").upsert(row)); }
     for (const x of j.photos) {
       const path = `${j.post.id}/${x.row.id}.jpg`, thumb = `${j.post.id}/${x.row.id}_t.jpg`;
       if (!x.up) { await this.upload(path, x.bf); await this.upload(thumb, x.bt || x.bf); x.up = true; try { await IDB.set("outbox", j.id, j); } catch (e) {} }
@@ -4151,7 +4244,7 @@ function hydrate(D) {
   S.family = []; const byId = new Map();
   posts.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(p => {
     const ph = phOf.get(p.id) || [];
-    const o = { id: p.id, d: p.created_at, t: p.title || "", x: p.body || "", aud: p.aud || "all", ph, r: {}, who: [], com: [] };
+    const o = { id: p.id, d: p.created_at, t: p.title || "", x: p.body || "", aud: p.aud || "all", fmt: p.fmt || "classic", ph, r: {}, who: [], com: [] };
     o.priv = o.aud === "us" || (ph.length > 0 && ph.every(x => x.priv));
     if (p.kind === "fam") { Object.assign(o, { by: who(p.author), loc: p.loc || "", cc: p.cc || "FR" }); S.family.push(o); }
     else { const si = sIdx.has(p.step_id) ? sIdx.get(p.step_id) : 0; S.steps[si].posts.push(o); }
@@ -4182,7 +4275,7 @@ function mergeOutbox() {
       }
       return { k: x.row.id, priv: !!x.row.priv };
     });
-    const o = { id: j.post.id, d: j.post.created_at, t: j.post.title || "", x: j.post.body || "", aud: j.post.aud, ph, r: {}, who: [], com: [], pending: true };
+    const o = { id: j.post.id, d: j.post.created_at, t: j.post.title || "", x: j.post.body || "", aud: j.post.aud, fmt: j.post.fmt || "classic", ph, r: {}, who: [], com: [], pending: true };
     o.priv = o.aud === "us" || ph.every(x => x.priv);
     if (j.post.kind === "fam") { S.family.push(Object.assign(o, { by: S.viewer === "us" ? (ME && ME.id) : S.viewer, loc: "", cc: "FR" })); return; }
     let si = S.steps.findIndex(s => s.id === j.post.step_id);
