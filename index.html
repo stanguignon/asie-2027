@@ -1355,7 +1355,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "20/12 19:55";
+const BUILD = "20/12 20:21";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T11:25:00+01:00"), ARRIVE = new Date("2027-02-02T09:50:00+07:00");
@@ -4022,6 +4022,7 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 const genCode = () => { let c = ""; while (c.length < 6) for (const b of crypto.getRandomValues(new Uint8Array(12))) if (b < 248 && c.length < 6) c += ALPH[b % 31]; return c; };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const slugOf = s => norm(String(s || "")).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const loginSlug = s => slugOf(String(s || "").replace(/\s*[&+]\s*/g, " et "));
 const inits = n => { const w = String(n || "?").replace(/[^\p{L}\s-]/gu, " ").trim().split(/[\s-]+/).filter(Boolean); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || "?")[0].toUpperCase(); };
 const PALETTE = ["#A98AE8", "#4E9FD8", "#EE8AA0", "#5DBB8A", "#EFA256", "#E3B341", "#6FA8DC", "#D97C6B", "#8FB55E", "#C77DBA"];
 const colorFor = id => PALETTE[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length];
@@ -4106,7 +4107,7 @@ const Local = {
   me() { return this.st && this.st.profiles.find(p => p.id === this.st.session && p.active) || null; },
   async signIn(name, code) {
     await wait(420);
-    const p = this.st.profiles.find(x => x.slug === slugOf(name));
+    const p = this.st.profiles.find(x => x.slug === loginSlug(name));
     if (!p || p.code !== normCode(code)) return { ok: false, err: "bad" };
     if (!p.active) return { ok: false, err: "off" };
     this.st.session = p.id; await this.save(); return { ok: true };
@@ -4201,7 +4202,7 @@ const Remote = {
   },
   async signIn(name, code) {
     try {
-      const { error } = await this.sb.auth.signInWithPassword({ email: `${slugOf(name)}@${CFG.mail}`, password: normCode(code) });
+      const { error } = await this.sb.auth.signInWithPassword({ email: `${loginSlug(name)}@${CFG.mail}`, password: normCode(code) });
       if (!error) return { ok: true };
       return { ok: false, err: error.status === 400 || /invalid/i.test(error.message) ? "bad" : "net" };
     } catch (e) { return { ok: false, err: "net" }; }
