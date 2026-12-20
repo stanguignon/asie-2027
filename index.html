@@ -1054,6 +1054,16 @@ body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
 .vdel.armed{background:#FF3B30;color:#fff}
 .vdel.armed small{color:rgba(255,255,255,.85)}
 
+/* ajout en liste */
+.accfoot{display:flex;flex-direction:column;gap:8px}
+.bulkta{height:auto;min-height:190px;padding:12px 14px;resize:vertical;line-height:1.45;font:500 16px var(--ui);box-sizing:border-box}
+.bulkl{margin:12px 0}
+.brow{gap:8px}
+.brow .bcode{font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--fg,#fff);padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.08)}
+.brow .pill2{flex:none}
+.brow .pill2 svg{width:16px;height:16px}
+.pill2.ok{background:#30D158;color:#000}
+
 
 /* repères selon le lieu */
 .pin.pk{display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--pa2),var(--pa1))}
@@ -1258,7 +1268,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "15/12 21:58";
+const BUILD = "20/12 16:46";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T09:00:00+01:00");
@@ -4447,7 +4457,7 @@ function renderAcc() {
   else if (!rows.length) h += `<div class="cempty"><b>Aucun résultat</b>Personne ne s'appelle comme ça.</div>`;
   if (!q && !ACC.g) h += `<div class="glabel accl">Administrateurs<small>${ADMINS.length}</small></div><div class="list">${ADMINS.map(a => `<div class="row">${avAdm(a)}<div class="mt"><b>${esc(a.n)}</b><small>${a.id === ME.id ? "C'est toi" : a.seen ? "Admin · vu " + ago(a.seen) : "Admin"}</small></div>${a.id === ME.id ? "" : `<button class="pill2" data-adm="${a.id}">Gérer</button>`}</div>`).join("")}</div>
     <p class="note">Le QR des magnets est le même pour tout le monde : ${esc(CFG.go.replace(/^https?:\/\//, ""))}. C'est le prénom et le code qui décident de ce que chacun voit.</p>`;
-  h += `<div class="accfoot"><button class="gbtn1" id="accAdd">${I.plus}Ajouter une personne</button></div>`;
+  h += `<div class="accfoot"><button class="gbtn1" id="accAdd">${I.plus}Ajouter une personne</button><button class="gbtn2" id="accBulk">${I.users}Ajouter toute une liste</button></div>`;
   $("#accBody").innerHTML = h;
   const qi = $("#accQ"); qi.addEventListener("input", () => { ACC.q = qi.value; const pos = qi.selectionStart; renderAcc(); const n = $("#accQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
 }
@@ -4455,6 +4465,7 @@ $("#accBody").addEventListener("click", async e => {
   const t = e.target;
   const g = t.closest("[data-g]"); if (g) { ACC.g = ACC.g === g.dataset.g ? "" : g.dataset.g; return renderAcc(); }
   if (t.closest("#accAdd")) return openPerson(null);
+  if (t.closest("#accBulk")) return openBulk();
   const a = t.closest("[data-adm]"); if (a) return openPerson(a.dataset.adm, true);
   const sw = t.closest("[data-act]");
   if (sw) { e.stopPropagation(); const id = sw.dataset.act; return setActive(id, !P[id].active); }
@@ -4466,8 +4477,53 @@ async function setActive(id, on) {
   catch (e) { p.active = was; renderAcc(); toast("Impossible pour l'instant", "Vérifie le réseau et réessaie", I.cloudOff); }
 }
 /* fiche d'une personne : création, groupe, droits, code */
-const PP = { id: null, adm: false, grp: "proche", res: null, confirm: "" };
-function openPerson(id, adm) { Object.assign(PP, { id, adm: !!adm, grp: "proche", res: null, confirm: "" }); renderPerson(); openSub("#mPerson"); }
+const PP = { id: null, adm: false, grp: "proche", res: null, confirm: "", bulk: false, bres: null, btxt: "" };
+function openPerson(id, adm) { Object.assign(PP, { id, adm: !!adm, grp: "proche", res: null, confirm: "", bulk: false, bres: null }); renderPerson(); openSub("#mPerson"); }
+function openBulk() { Object.assign(PP, { id: null, adm: false, grp: "proche", res: null, confirm: "", bulk: true, bres: null, btxt: "" }); renderPerson(); openSub("#mPerson"); }
+
+/* ajout en liste : un prénom par ligne, groupe optionnel après une virgule */
+const grpOf = w => { const x = norm(w || ""); return /eloign/.test(x) ? "eloigne" : /\bami|copain|copine|pote/.test(x) ? "amis" : /proche|famille|fam\b/.test(x) ? "proche" : null; };
+function parseBulk(txt, def) {
+  const out = [], seen = new Set();
+  txt.split(/\n+/).forEach(l => {
+    l = l.replace(/^[\s•*·\-–\d.)]+/, "").trim(); if (!l) return;
+    const parts = l.split(/\s*[,;:\t]\s*|\s+[-–—]\s+/), n = parts[0].replace(/\s+/g, " ").trim().slice(0, 40), g = grpOf(parts.slice(1).join(" ")) || def;
+    if (n.length < 2) return;
+    const k = slugOf(n); if (seen.has(k)) return; seen.add(k);
+    out.push({ n, g });
+  });
+  return out;
+}
+function bulkView() {
+  const r = PP.bres, ok = r.filter(x => x.code), ko = r.filter(x => !x.code);
+  const gl = g => (GRPS.find(x => x[0] === g) || [, ""])[1];
+  return `<div class="ppok"><span class="okc">${I.check}</span><h3>${ok.length} accès créé${ok.length > 1 ? "s" : ""}</h3><p>Envoie à chacun son message par SMS ou WhatsApp. Les codes ne s'afficheront plus après « Terminé » : copie-les avant.</p></div>
+    ${ok.length ? `<button class="gbtn1" id="pbAll">${I.dup}Copier tous les messages</button>` : ""}
+    <div class="list bulkl">${ok.map((x, i) => `<div class="row brow"><div class="mt"><b>${esc(x.n)}</b><small>${esc(gl(x.g))}</small></div><span class="bcode">${esc(x.code)}</span><button class="pill2" data-bc="${i}">Copier</button>${navigator.share && LIVE ? `<button class="pill2" data-bs="${i}">${I.share}</button>` : ""}</div>`).join("")}</div>
+    ${ko.length ? `<div class="glabel accl">Pas créés<small>${ko.length}</small></div><div class="list">${ko.map(x => `<div class="row"><div class="mt"><b>${esc(x.n)}</b><small>${esc(x.err)}</small></div></div>`).join("")}</div>` : ""}
+    <button class="gbtn2" data-pp="done">Terminé</button>`;
+}
+async function copyTxt(txt, b, lab) {
+  try { await navigator.clipboard.writeText(txt); const h = b.innerHTML; b.innerHTML = `${I.check}${lab}`; b.classList.add("ok"); setTimeout(() => { if (b.isConnected) { b.innerHTML = h; b.classList.remove("ok"); } }, 2000); }
+  catch (e) { toast("Copie bloquée ici", "Ouvre la fiche de la personne pour lui faire un nouveau code", I.dup); }
+}
+async function createBulk() {
+  const ta = $("#pbList"), err = $("#ppErr"), btn = $("#pbGo"); PP.btxt = ta.value;
+  const list = parseBulk(ta.value, PP.grp);
+  if (!list.length) { err.textContent = "Écris au moins un prénom, un par ligne."; return ta.focus(); }
+  const taken = new Set([...Object.keys(P).filter(k => k !== "us").map(k => slugOf(P[k].n)), ...ADMINS.map(a => slugOf(a.n))]);
+  btn.disabled = true; err.textContent = ""; const res = [];
+  for (const [i, x] of list.entries()) {
+    btn.textContent = `Création ${i + 1} / ${list.length}…`;
+    if (taken.has(slugOf(x.n))) { res.push(Object.assign(x, { err: "Existe déjà" })); continue; }
+    try {
+      const r = await DB.admin("create", { name: x.n, grp: x.g });
+      P[r.id] = { n: x.n, ini: inits(x.n), c: colorFor(r.id), grp: x.g, react: true, post: false, vis: "all", active: true, seen: null, made: new Date().toISOString() };
+      taken.add(slugOf(x.n)); res.push(Object.assign(x, { code: r.code }));
+    } catch (e) { res.push(Object.assign(x, { err: e && e.message === "exists" ? "Existe déjà" : "Échec réseau : réessaie avec « Ajouter une personne »" })); }
+  }
+  PP.bres = res; renderPerson(); renderAcc(); markDirty();
+}
 function openSub(id) { $(id).classList.add("on"); $(id).scrollTop = 0; }
 function closeSub(id) { $(id).classList.remove("on"); }
 $("#ppClose").addEventListener("click", () => closeSub("#mPerson"));
@@ -4482,6 +4538,18 @@ function codeView(n, code, created) {
 }
 function renderPerson() {
   const b = $("#ppBody"), id = PP.id;
+  if (PP.bulk) {
+    $("#ppTitle").textContent = PP.bres ? "Accès créés" : "Ajouter une liste";
+    if (PP.bres) { b.innerHTML = bulkView(); return; }
+    const n = parseBulk(PP.btxt, PP.grp).length;
+    b.innerHTML = `<div class="group"><div class="glabel">Prénoms, un par ligne</div><textarea class="tin bulkta" id="pbList" rows="9" placeholder="Mamie Jo&#10;Tata Sylvie, éloignée&#10;Paul, amis&#10;Sandrine B.">${esc(PP.btxt)}</textarea>
+      <p class="note">Le groupe choisi en dessous s'applique à tout le monde. Pour quelqu'un d'un autre groupe, ajoute-le après une virgule : « Paul, amis », « Tata Sylvie, éloignée ». Deux personnes avec le même prénom ? Ajoute l'initiale.</p></div>
+      <div class="group"><div class="glabel">Groupe par défaut</div><div class="list">${GRPS.map(([g, l, d]) => `<button class="row rad" data-grp="${g}"><span class="rd ${PP.grp === g ? "on" : ""}"></span><span class="mt"><b>${l}</b><small>${d}</small></span></button>`).join("")}</div></div>
+      <p class="gerr" id="ppErr"></p><button class="gbtn1" id="pbGo">${n ? `Créer ${n} accès` : "Créer les accès"}</button>`;
+    const ta = $("#pbList"); ta.addEventListener("input", () => { PP.btxt = ta.value; const k = parseBulk(ta.value, PP.grp).length; $("#pbGo").textContent = k ? `Créer ${k} accès` : "Créer les accès"; });
+    setTimeout(() => { const t = $("#pbList"); if (t && !t.value) t.focus(); }, 380);
+    return;
+  }
   if (PP.res) { $("#ppTitle").textContent = PP.res.created ? "Nouvelle personne" : "Nouveau code"; b.innerHTML = codeView(PP.res.n, PP.res.code, PP.res.created); return; }
   if (!id) {
     $("#ppTitle").textContent = "Nouvelle personne";
@@ -4541,6 +4609,11 @@ $("#ppBody").addEventListener("click", async e => {
   const vb = t.closest("[data-vis]");
   if (vb) { const p = P[id], was = p.vis; p.vis = vb.dataset.vis; renderPerson(); try { await DB.setProfile(id, { post_vis: { all: "all", family: "proche", us: "us" }[p.vis] }); markDirty(); } catch (x) { p.vis = was; renderPerson(); } return; }
   if (t.closest("#ppGo")) return createPerson();
+  if (t.closest("#pbGo")) return createBulk();
+  const okL = PP.bres ? PP.bres.filter(x => x.code) : [];
+  if (t.closest("#pbAll")) return copyTxt(okL.map(x => msgFor(x.n, x.code)).join("\n\n———\n\n"), t.closest("#pbAll"), "Tous les messages copiés");
+  const bc = t.closest("[data-bc]"); if (bc) { const x = okL[+bc.dataset.bc]; return copyTxt(msgFor(x.n, x.code), bc, "Copié"); }
+  const bs = t.closest("[data-bs]"); if (bs) { const x = okL[+bs.dataset.bs]; try { await navigator.share({ text: msgFor(x.n, x.code) }); } catch (y) {} return; }
   if (t.closest("#ppCopy")) return copyMsg();
   if (t.closest("#ppShare")) { try { await navigator.share({ text: $("#ppMsg").innerText }); } catch (x) {} return; }
   const act = t.closest("[data-pp]"); if (!act) return;
