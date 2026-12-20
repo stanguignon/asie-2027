@@ -1077,6 +1077,8 @@ body:not(.replay) .rp,body:not(.replay) .rp *{pointer-events:none!important}
 .mcard .th.pk .pki svg{width:100%;height:100%}
 
 /* nouveau look */
+.upc div{background:var(--pc,var(--elev));color:#1A1410}.upc div small{color:rgba(26,20,16,.62)}.upc div .flag{filter:none}
+.mcard.pre .th.plane{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#1A0E05}
 .myav .myavb{display:flex;gap:6px;margin-left:auto}.myav .pill2 svg{width:14px;height:14px}.myav .pill2.on{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#1A0E05}
 body{--like:#FF6A3D;--live:#FF6A3D}
 .tb.plus i,body.nous .tb.plus i{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#1A0E05}
@@ -1356,7 +1358,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOME_TZ = "Europe/Paris";
-const BUILD = "20/12 20:36";
+const BUILD = "20/12 20:55";
 const CFG = {"url": "https://lfzswvwabdzialmcfqvw.supabase.co", "anon": "sb_publishable_u2hooc7wn24aThthlaGc9A_RzOvDSjv", "vapid": "", "go": "https://stanguignon.github.io/go/", "mail": "asie2027.invalid"};
 const LIVE = !!(CFG.url && CFG.anon);
 const START = new Date("2027-02-01T11:25:00+01:00"), ARRIVE = new Date("2027-02-02T09:50:00+07:00");
@@ -1529,7 +1531,7 @@ function wxOf(cc, lat, lng) {
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,is_day`).then(r => r.json()).then(d => {
       if (!d || !d.current) return;
       WXC[k].v = { ic: I[wxCode(d.current.weather_code, d.current.is_day)], t: Math.round(d.current.temperature_2m) };
-      if (S.tab === "feed") { const n = $(".trip"); if (n) n.outerHTML = tripHTML(); }
+      if (S.tab === "feed" && nowD() >= START) { const n = $(".tripw"); if (n) n.outerHTML = tripHTML(); }
     }).catch(() => {});
   }
   return WXC[k] && WXC[k].v || null;
@@ -2503,6 +2505,8 @@ function postHTML(it, n = 0) {
     <div class="pbody">${postBodyHTML(it)}</div>
   </article>`;
 }
+const _tripHTML0 = tripHTML;
+tripHTML = function () { return `<div class="tripw">${_tripHTML0()}</div>`; };
 const CNT_DONE = new Set(), reduceMo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function countUps() {
   $$("[data-cnt]").forEach(el => {
@@ -2695,7 +2699,7 @@ function renderProfile() {
   const daysOf = ch => { const a = S.steps[ch.steps[0]].date, nx = S.steps[ch.steps[ch.steps.length - 1] + 1]; const b = nx ? nx.date : nowD().toISOString().slice(0, 10); return Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5)); };
   let h = `<div class="phero">
       <div class="bigav ring">${av("us", 80)}</div>
-      <div class="pstats"><div><b>${st.nph}</b><span>photos</span></div><div><b>${st.visited.length}/${TRIP.length}</b><span>pays</span></div><div><b>${(Math.round(st.km / 100) / 10).toLocaleString("fr-FR")}k</b><span>km</span></div><div><b>${st.day}</b><span>jours</span></div></div>
+      <div class="pstats"><div><b>${st.nph}</b><span>photos</span></div><div><b>${st.visited.length}/${TRIP.length}</b><span>pays</span></div><div><b>${st.km >= 1000 ? (Math.round(st.km / 100) / 10).toLocaleString("fr-FR") + "k" : Math.round(st.km)}</b><span>km</span></div><div><b>${nowD() < START ? "J-" + Math.max(1, Math.ceil((START - nowD()) / 864e5)) : st.day}</b><span>${nowD() < START ? "départ" : st.day > 1 ? "jours" : "jour"}</span></div></div>
     </div>
     <div class="pname">Asie 2027 · Stan &amp; Marion</div>
     <div class="pbio">Sept mois en sac à dos à travers l'Asie <span class="fl">${TRIP.map(cc => C[cc].f).join("")}</span><br>Départ de Paris CDG le 1ᵉʳ février 2027<br><span class="lv"><i class="livedot"></i>${nowD() < START ? `Départ dans ${Math.max(1, Math.ceil((START - nowD()) / 864e5))} jours` : `En ce moment à ${esc(S.steps[ci].city)}, ${esc(k.n)}`}</span></div>
@@ -2721,7 +2725,7 @@ function renderProfile() {
   const dep = S.steps.findIndex(s => s.cc === "FR"), depT = tiles.filter(t => t.si === dep);
   if (depT.length) h += `<div class="ssub" style="padding-top:26px"><b>Le départ</b><span>${esc(S.steps[dep].city)} · ${fmtDate(S.steps[dep].date, { day: "numeric", month: "short" })}</span><em>${depT.length}</em></div><div class="grid">${depT.map(t => `<button class="gt" data-a="tile" data-k="${tiles.indexOf(t)}" style="background-image:url(${IMG[t.k].thumb})"></button>`).join("")}</div>`;
   const todo = TRIP.filter(cc => !chs.some(ch => ch.cc === cc));
-  if (todo.length) h += `<div class="sectl"><b>Prochains chapitres</b><small>${todo.length} pays</small></div><div class="upc">${todo.map(cc => `<div>${C[cc].f}<b>${esc(C[cc].n)}</b><small>${esc(C[cc].loc)}</small></div>`).join("")}</div>`;
+  if (todo.length) h += `<div class="sectl"><b>Prochains chapitres</b><small>${todo.length} pays</small></div><div class="upc">${todo.map(cc => `<div style="--pc:${C[cc].p || C[cc].a}">${C[cc].f}<b>${esc(C[cc].n)}</b><small>${esc(C[cc].loc)}</small></div>`).join("")}</div>`;
   $("#profBody").innerHTML = h;
   PT = tiles;
 }
@@ -4974,7 +4978,7 @@ async function startApp() {
   if (BOOTED) return;
   BOOTED = true;
   setTimeout(() => loadLand(), 2200);
-  setInterval(() => { if (S.tab === "feed" && !LB.open) { const n = $(".trip"); if (n) n.outerHTML = tripHTML(); } }, 60000);
+  setInterval(() => { if (S.tab === "feed" && !LB.open && nowD() >= START) { const n = $(".tripw"); if (n) n.outerHTML = tripHTML(); } }, 60000);
   setInterval(() => { if (document.visibilityState === "visible" && LIVE) reloadData(true); }, 5 * 60000);
   window.__t = { pov: a => { if (G) G.pointOfView(a, 0); }, over: () => { flyOverview(0); }, blob: () => BLOB_OK, ob: () => openOB(), demo: () => openDemo(), fill: f => fillWithMine(f), restore: () => restoreDemo(), mine: () => MINE.n, S, P, OUT, IMG, reload: reloadData, acc: openAcc, pin: () => PIN, sim: v => { OUT.sim = v; renderOutbox(); flush(); } };
 }
